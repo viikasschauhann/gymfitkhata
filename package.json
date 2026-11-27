@@ -1,0 +1,32 @@
+{
+  "name": "gymtrack",
+  "version": "0.1.0",
+  "private": true,
+  "engines": { "node": ">=20.19.0" },
+  "workspaces": [
+    "client",
+    "server"
+  ],
+  "scripts": {
+    "dev": "concurrently -k -n api,web -c blue,green \"npm:dev --workspace=server\" \"npm:dev --workspace=client\"",
+    "build": "npm run build --workspace=server && npm run build --workspace=client",
+    "typecheck": "npm run typecheck --workspace=server && npm run typecheck --workspace=client",
+    "lint": "npm run lint --workspace=server && npm run lint --workspace=client",
+    "test": "npm run test --workspace=server && npm run test --workspace=client",
+    "db:generate": "npm run db:generate --workspace=server",
+    "db:validate": "npm run db:validate --workspace=server",
+    "db:migrate:dev": "npm run db:migrate:dev --workspace=server",
+    "db:migrate:deploy": "npm run db:migrate:deploy --workspace=server",
+    "db:studio": "npm run db:studio --workspace=server",
+    "db:seed:dev": "npm run db:seed:dev --workspace=server"
+  },
+  "allowScripts": {
+    "prisma@7.10.1": true,
+    "@prisma/engines@7.10.1": true,
+    "esbuild@0.28.2": true,
+    "fsevents@2.3.3": true
+  },
+  "devDependencies": {
+    "concurrently": "^9.2.1"
+  }
+}

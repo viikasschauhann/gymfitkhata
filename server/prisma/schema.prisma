@@ -1,0 +1,217 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum UserRole {
+  ADMIN
+}
+
+enum MemberStatus {
+  ACTIVE
+  INACTIVE
+}
+
+enum MembershipStatus {
+  ACTIVE
+  TERMINATED
+  COMPLETED
+}
+
+enum MembershipPlan {
+  MONTHLY
+  THREE_MONTH
+}
+
+enum MembershipTermStatus {
+  ACTIVE
+  COMPLETED
+  TERMINATED
+}
+
+enum BillingPeriodStatus {
+  OPEN
+  PARTIALLY_PAID
+  PAID
+  COVERED_BY_PACKAGE
+  VOID
+}
+
+enum PaymentMethod {
+  CASH
+  UPI
+}
+
+enum TerminationPolicy {
+  NO_REFUND
+  PRORATE_UNUSED_DAYS
+  FULL_REFUND
+}
+
+model User {
+  id           String     @id @default(cuid())
+  email        String     @unique @db.VarChar(191)
+  passwordHash String     @db.VarChar(255)
+  role         UserRole   @default(ADMIN)
+  createdAt    DateTime   @default(now())
+  updatedAt    DateTime   @updatedAt
+  payments     Payment[]
+  auditLogs    AuditLog[]
+  sessions     AuthSession[]
+  passwordResetTokens PasswordResetToken[]
+}
+
+model AuthSession {
+  id         String    @id @default(cuid())
+  userId     String
+  tokenHash  String    @unique @db.Char(64)
+  createdAt  DateTime  @default(now())
+  lastSeenAt DateTime  @default(now())
+  expiresAt  DateTime
+  revokedAt  DateTime?
+  user       User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, expiresAt])
+  @@index([expiresAt])
+}
+
+model PasswordResetToken {
+  id        String    @id @default(cuid())
+  userId    String
+  tokenHash String    @unique @db.Char(64)
+  createdAt DateTime  @default(now())
+  expiresAt DateTime
+  usedAt    DateTime?
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, expiresAt])
+  @@index([expiresAt])
+}
+
+model Member {
+  id          String       @id @default(cuid())
+  fullName    String       @db.VarChar(191)
+  phone       String       @unique @db.VarChar(32)
+  notes       String?      @db.Text
+  status      MemberStatus @default(ACTIVE)
+  createdAt   DateTime     @default(now())
+  updatedAt   DateTime     @updatedAt
+  memberships Membership[]
+  payments    Payment[]
+
+  @@index([fullName])
+  @@index([phone])
+  @@index([status])
+}
+
+model Membership {
+  id                   String           @id @default(cuid())
+  memberId             String
+  startDate            DateTime         @db.Date
+  billingAnchorDay     Int
+  monthlyFee           Decimal          @db.Decimal(10, 2)
+  status               MembershipStatus @default(ACTIVE)
+  terminationDate      DateTime?        @db.Date
+  terminationPolicy    TerminationPolicy?
+  createdAt            DateTime         @default(now())
+  updatedAt            DateTime         @updatedAt
+  member               Member           @relation(fields: [memberId], references: [id], onDelete: Restrict)
+  billingPeriods       BillingPeriod[]
+  terms                MembershipTerm[]
+
+  @@index([memberId, status])
+  @@index([status, terminationDate])
+}
+
+model MembershipTerm {
+  id             String              @id @default(cuid())
+  membershipId   String
+  plan           MembershipPlan
+  startsOn       DateTime            @db.Date
+  endsOn         DateTime            @db.Date
+  renewalDate    DateTime            @db.Date
+  price          Decimal             @db.Decimal(10, 2)
+  status         MembershipTermStatus @default(ACTIVE)
+  createdAt      DateTime            @default(now())
+  membership     Membership         @relation(fields: [membershipId], references: [id], onDelete: Restrict)
+  billingPeriods BillingPeriod[]
+  packagePayment Payment?
+
+  @@unique([membershipId, startsOn])
+  @@index([membershipId, startsOn])
+  @@index([status, renewalDate])
+}
+
+model BillingPeriod {
+  id            String              @id @default(cuid())
+  membershipId  String
+  periodStart   DateTime            @db.Date
+  periodEnd     DateTime            @db.Date
+  dueDate       DateTime            @db.Date
+  expectedAmount Decimal            @db.Decimal(10, 2)
+  status        BillingPeriodStatus @default(OPEN)
+  termId        String?
+  createdAt     DateTime            @default(now())
+  membership    Membership          @relation(fields: [membershipId], references: [id], onDelete: Restrict)
+  term          MembershipTerm?     @relation(fields: [termId], references: [id], onDelete: Restrict)
+  allocations   PaymentAllocation[]
+
+  @@unique([membershipId, dueDate])
+  @@index([dueDate, status])
+  @@index([termId])
+}
+
+model Payment {
+  id          String              @id @default(cuid())
+  memberId    String
+  recordedById String
+  amount      Decimal             @db.Decimal(10, 2)
+  method      PaymentMethod
+  receivedAt  DateTime            @default(now())
+  idempotencyKey String           @unique @db.VarChar(191)
+  membershipTermId String?        @unique
+  reference   String?             @db.VarChar(191)
+  voidedAt    DateTime?
+  voidReason  String?             @db.VarChar(500)
+  createdAt   DateTime            @default(now())
+  member      Member              @relation(fields: [memberId], references: [id], onDelete: Restrict)
+  recordedBy  User                @relation(fields: [recordedById], references: [id], onDelete: Restrict)
+  membershipTerm MembershipTerm?   @relation(fields: [membershipTermId], references: [id], onDelete: Restrict)
+  allocations PaymentAllocation[]
+  auditLogs   AuditLog[]
+
+  @@index([memberId, receivedAt])
+}
+
+model PaymentAllocation {
+  id               String       @id @default(cuid())
+  paymentId        String
+  billingPeriodId  String
+  amount           Decimal      @db.Decimal(10, 2)
+  createdAt        DateTime     @default(now())
+  payment          Payment      @relation(fields: [paymentId], references: [id], onDelete: Restrict)
+  billingPeriod    BillingPeriod @relation(fields: [billingPeriodId], references: [id], onDelete: Restrict)
+
+  @@unique([paymentId, billingPeriodId])
+  @@index([billingPeriodId])
+}
+
+model AuditLog {
+  id          String   @id @default(cuid())
+  userId      String
+  paymentId   String?
+  action      String   @db.VarChar(100)
+  entityType  String   @db.VarChar(100)
+  entityId    String   @db.VarChar(191)
+  details     Json?
+  createdAt   DateTime @default(now())
+  user        User     @relation(fields: [userId], references: [id], onDelete: Restrict)
+  payment     Payment? @relation(fields: [paymentId], references: [id], onDelete: Restrict)
+
+  @@index([entityType, entityId, createdAt])
+  @@index([userId, createdAt])
+}
