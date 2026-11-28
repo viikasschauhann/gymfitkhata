@@ -5,7 +5,10 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { RouterProvider } from 'react-router-dom';
 import { router } from './router';
 import { setUnauthorizedHandler } from './services/api';
+import { applyBrandMetadata } from './config/branding';
 import './styles.css';
+
+applyBrandMetadata();
 
 const queryClient = new QueryClient({
   defaultOptions: {

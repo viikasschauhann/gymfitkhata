@@ -1,5 +1,5 @@
 /**
- * Shapes returned by the GymTrack API.
+ * Shapes returned by the GymFitKhata API.
  *
  * Money fields arrive as exact decimal strings (Prisma Decimal, e.g. "700" or "700.50") and must never be
  * parsed with parseFloat. Calendar dates (startDate, dueDate, ...) arrive as UTC-midnight ISO strings; only the

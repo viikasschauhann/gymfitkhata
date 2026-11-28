@@ -1,5 +1,6 @@
 import { ArrowRight, BookOpen, CircleHelp, CreditCard, KeyRound, Users } from 'lucide-react';
 import { Link } from 'react-router-dom';
+import { appBrand } from '../config/branding';
 
 const questions = [
   {
@@ -24,7 +25,7 @@ const questions = [
   },
   {
     question: 'How do I reset my admin password?',
-    answer: 'On the sign-in page, choose “Forgot password?” and enter the admin email. If it matches an admin account, GymTrack sends a one-time reset link that expires after 30 minutes. The response is intentionally the same for unknown email addresses.',
+    answer: `On the sign-in page, choose “Forgot password?” and enter the admin email. If it matches an admin account, ${appBrand.displayName} sends a one-time reset link that expires after 30 minutes. The response is intentionally the same for unknown email addresses.`,
   },
   {
     question: 'How do I start a member’s plan and record the joining payment?',
@@ -41,7 +42,7 @@ export function HelpPage() {
     <div className="help-page">
       <header className="section-header help-heading">
         <div>
-          <span className="eyebrow">GYMTRACK GUIDE</span>
+          <span className="eyebrow">{appBrand.displayName.toUpperCase()} GUIDE</span>
           <h1>Help &amp; support</h1>
           <p>Quick answers about your workspace, memberships, and account.</p>
         </div>
@@ -49,7 +50,7 @@ export function HelpPage() {
       </header>
 
       <section className="help-reference" aria-labelledby="quick-reference-title">
-        <div className="help-section-title"><BookOpen size={18} /><div><h2 id="quick-reference-title">Quick reference</h2><p>The current GymTrack rules at a glance</p></div></div>
+        <div className="help-section-title"><BookOpen size={18} /><div><h2 id="quick-reference-title">Quick reference</h2><p>The current {appBrand.displayName} rules at a glance</p></div></div>
         <div className="help-reference-grid">
           <article className="help-reference-card"><span className="help-card-icon"><CreditCard size={18} /></span><div><h3>Monthly</h3><strong>₹700 / month</strong><p>Partial payments are allowed; any balance stays due on its original period.</p></div></article>
           <article className="help-reference-card"><span className="help-card-icon"><BookOpen size={18} /></span><div><h3>Three months</h3><strong>₹2,000 paid upfront</strong><p>Covers three months with no monthly charges during that term.</p></div></article>

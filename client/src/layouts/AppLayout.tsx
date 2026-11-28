@@ -3,6 +3,7 @@ import { Activity, CircleHelp, ChevronDown, LayoutDashboard, LogOut, ReceiptIndi
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useNavigate } from 'react-router-dom';
 import { getCurrentUser, logout } from '../services/api';
+import { appBrand } from '../config/branding';
 
 const navItems = [
   { to: '/', label: 'Overview', icon: LayoutDashboard, end: true },
@@ -27,9 +28,9 @@ export function AppLayout() {
   return (
     <div className="app-shell">
       <aside className="sidebar">
-        <Link className="brand" to="/" aria-label="GymTrack home">
+        <Link className="brand" to="/" aria-label={`${appBrand.displayName} home`}>
           <span className="brand-mark"><Activity size={20} strokeWidth={2.8} /></span>
-          <span>gymtrack</span>
+          <span>{appBrand.name}</span>
         </Link>
         <div className="nav-label">WORKSPACE</div>
         <nav aria-label="Main navigation" className="side-nav">
@@ -46,7 +47,7 @@ export function AppLayout() {
       </aside>
       <div className="main-column">
         <header className="topbar">
-          <div className="mobile-brand"><span className="brand-mark"><Activity size={18} /></span> gymtrack</div>
+          <div className="mobile-brand"><span className="brand-mark"><Activity size={18} /></span> {appBrand.name}</div>
           <div className="topbar-right">
             <details className="account-menu">
               <summary className="account-trigger" aria-label="Open account menu">

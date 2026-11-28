@@ -1,14 +1,15 @@
 import type { ReactNode } from 'react';
 import { Activity, Dumbbell, ShieldCheck } from 'lucide-react';
+import { appBrand } from '../config/branding';
 
 export function AuthFrame({ children }: { children: ReactNode }) {
   return (
     <main className="auth-page">
       <section className="auth-frame">
-        <aside className="auth-showcase" aria-label="GymTrack">
+        <aside className="auth-showcase" aria-label={appBrand.displayName}>
           <a className="auth-brand auth-brand-light" href="/login">
             <span className="brand-mark"><Activity size={20} strokeWidth={2.8} /></span>
-            <span>gymtrack</span>
+            <span>{appBrand.name}</span>
           </a>
           <div className="auth-showcase-copy">
             <span className="auth-kicker"><Dumbbell size={14} /> YOUR GYM, IN GOOD SHAPE</span>
@@ -20,10 +21,10 @@ export function AuthFrame({ children }: { children: ReactNode }) {
         </aside>
         <div className="auth-panel">
           <a className="auth-mobile-brand auth-brand" href="/login">
-            <span className="brand-mark"><Activity size={19} strokeWidth={2.8} /></span><span>gymtrack</span>
+            <span className="brand-mark"><Activity size={19} strokeWidth={2.8} /></span><span>{appBrand.name}</span>
           </a>
           {children}
-          <p className="auth-panel-footer">GymTrack Admin <span aria-hidden="true">·</span> Secure access</p>
+          <p className="auth-panel-footer">{appBrand.displayName} Admin <span aria-hidden="true">·</span> Secure access</p>
         </div>
       </section>
     </main>

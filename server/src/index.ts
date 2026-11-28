@@ -1,5 +1,6 @@
 import { app } from './app.js';
 import { env } from './config/env.js';
+import { appBrand } from './config/branding.js';
 import { prisma } from './db/prisma.js';
 
 async function startServer(): Promise<void> {
@@ -15,11 +16,11 @@ async function startServer(): Promise<void> {
   }
 
   const server = app.listen(env.PORT, () => {
-    console.info(`GymTrack API listening on port ${env.PORT}`);
+    console.info(`${appBrand.displayName} API listening on port ${env.PORT}`);
   });
 
   const shutdown = (signal: NodeJS.Signals): void => {
-    console.info(`${signal} received; closing GymTrack API.`);
+    console.info(`${signal} received; closing ${appBrand.displayName} API.`);
     server.close(() => {
       void prisma.$disconnect().then(() => process.exit(0));
     });

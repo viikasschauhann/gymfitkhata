@@ -1,4 +1,5 @@
 import { env } from '../../config/env.js';
+import { appBrand } from '../../config/branding.js';
 
 export async function sendPasswordResetEmail(email: string, token: string): Promise<void> {
   const resetUrl = new URL('/reset-password', env.CLIENT_ORIGIN);
@@ -19,8 +20,8 @@ export async function sendPasswordResetEmail(email: string, token: string): Prom
     body: JSON.stringify({
       from: env.AUTH_EMAIL_FROM,
       to: [email],
-      subject: 'Reset your GymTrack admin password',
-      text: `A password reset was requested for your GymTrack admin account. Use this one-time link within 30 minutes:\n\n${resetUrl.toString()}\n\nIf you did not request this, ignore this email.`,
+      subject: `Reset your ${appBrand.displayName} admin password`,
+      text: `A password reset was requested for your ${appBrand.displayName} admin account. Use this one-time link within 30 minutes:\n\n${resetUrl.toString()}\n\nIf you did not request this, ignore this email.`,
     }),
     signal: AbortSignal.timeout(8_000),
   });
