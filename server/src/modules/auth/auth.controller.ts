@@ -7,7 +7,9 @@ import type { AdminRequest } from './auth.middleware.js';
 const sessionCookieOptions = {
   httpOnly: true,
   secure: env.APP_ENV === 'production',
-  sameSite: 'lax' as const,
+  // The frontend and API use different Vercel hosts in production. Browsers
+  // require SameSite=None; Secure for credentialed cross-site API requests.
+  sameSite: env.APP_ENV === 'production' ? ('none' as const) : ('lax' as const),
   path: '/api',
 };
 
